@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react'
-
-import { Picker } from "emoji-mart"
-import "emoji-mart/css/emoji-mart.css"
+import EmojiPicker from '../../components/EmojiPicker'
 
 import { faCalendarAlt } from '@fortawesome/free-regular-svg-icons'
 import { faDollarSign, IconDefinition } from '@fortawesome/free-solid-svg-icons'
@@ -136,33 +134,25 @@ export function GoalManager(props: Props) {
 
   }
 
+  const pickEmojiOnClick = async (emoji: any, event: React.MouseEvent) => {
+  event.stopPropagation()
 
-  const updateIcon = (emoji:any) => {
+  const newIcon = emoji.native || emoji.colons || ''
 
-    const newIcon = emoji.native
+  setIcon(newIcon)
+  setShowPicker(false)
 
-    setIcon(newIcon)
-
-    const updatedGoal: Goal = {
-
-      ...props.goal,
-
-      name: name ?? props.goal.name,
-
-      targetDate: targetDate ?? props.goal.targetDate,
-
-      targetAmount: targetAmount ?? props.goal.targetAmount,
-
-      icon: newIcon
-
-    }
-
-    dispatch(updateGoalRedux(updatedGoal))
-
-    updateGoalApi(props.goal.id, updatedGoal)
-
+  const updatedGoal: Goal = {
+    ...props.goal,
+    name: name ?? props.goal.name,
+    targetDate: targetDate ?? props.goal.targetDate,
+    targetAmount: targetAmount ?? props.goal.targetAmount,
+    icon: newIcon,
   }
 
+  dispatch(updateGoalRedux(updatedGoal))
+  await updateGoalApi(props.goal.id, updatedGoal)
+}
 
 
   return (
@@ -265,11 +255,7 @@ export function GoalManager(props: Props) {
           {
 
             showPicker && (
-
-              <Picker
-                onSelect={(emoji:any) => updateIcon(emoji)}
-              />
-
+              <EmojiPicker onClick={pickEmojiOnClick} />
             )
 
           }
